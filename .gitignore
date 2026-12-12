@@ -1,0 +1,18 @@
+# Lean and Python build products
+.lake/
+*.olean
+*.olean.*
+*.ilean
+__pycache__/
+*.py[cod]
+.venv/
+# Reports produced locally by audit/run.py
+/audit/*-output.txt
+/audit/verified.txt
+/audit/layer-margins.csv
+/lean/external-*/
+# Editors and local configuration
+.DS_Store
+.vscode/
+.idea/
+.env

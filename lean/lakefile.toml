@@ -1,0 +1,14 @@
+name = "fonollosa"
+version = "2.0.0"
+defaultTargets = ["Fonollosa"]
+moreLeanArgs = ["-s32768"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Fonollosa"
+roots = ["AllResults", "AntipodalTransfer", "Audit", "BinaryOrbit", "EndpointWitnesses", "Enumeration", "ExchangePacking", "Extremizers", "Fonollosa", "FormalCenters", "FormalCuts", "FormalDomains", "FormalExchange", "FormalLayers", "FormalOptimum", "FormalReduction", "FormalRows", "FormalSteps", "ModulusFurther", "Pairs", "Research", "Structure"]
+globs = ["Fonollosa", "Extremizers", "Pairs", "Enumeration", "Structure", "AllResults"]

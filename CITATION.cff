@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+type: software
+message: "Please cite this release if you use the formal proofs or verification scripts."
+title: "Lean verification of Fonollosa's minimum-modulus conjecture for unique multiset sums"
+authors:
+  - family-names: Renneson
+    given-names: Robert
+    orcid: "https://orcid.org/0009-0006-4304-9236"
+version: "1.0.0"
+license: Apache-2.0
+repository-code: "https://github.com/sidequestbob/fonollosa-minimum-modulus"
+abstract: >-
+  Lean 4 proofs of the exact minimum cyclic order for unique multiset
+  sums, the admissible orders below 2^n, the classification of optimal
+  sets, and counting and prescribed-pair results. Includes exact arithmetic
+  checks and an axiom report for 30 declarations. Robert Renneson directed
+  the project. OpenAI's GPT-6.3 Astra developed the proofs, formalization
+  and checks. Renneson has not personally verified the mathematics or
+  formalization.
+keywords:
+  - additive combinatorics
+  - unique multiset sums
+  - cyclic groups
+  - formal verification
+  - Lean 4

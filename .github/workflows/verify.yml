@@ -1,0 +1,71 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      fresh:
+        description: "Replay AllResults and its imports in a fresh Lean kernel after rebuilding"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  arithmetic:
+    name: Exact arithmetic and source integrity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Confirm the source hashes and the saved axiom report
+        run: |
+          sha256sum --quiet -c SHA256SUMS
+          (cd lean && sha256sum --quiet -c SHA256SUMS)
+          python3 -I -B scripts/check_axioms.py < axioms.txt
+      - run: python3 -I -B checks/verify.py
+      - run: python3 -I -B checks/tables.py
+      - run: python3 -I -B audit/run.py --compare
+
+  lean:
+    name: Lean build and axiom audit
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      LEAN_NUM_THREADS: "2"
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          lake-package-directory: lean
+          auto-config: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+          build: "false"
+      - name: Fetch only the imported mathlib modules and their dependencies
+        shell: bash
+        run: |
+          mapfile -t imports < <(git grep -h '^import Mathlib\.' -- '*.lean' | cut -d' ' -f2 | sort -u)
+          test "${#imports[@]}" -gt 0
+          lake exe cache get "${imports[@]}"
+      - name: Compile the proof
+        run: lake build
+      - name: Inspect all 30 axiom reports
+        shell: bash
+        run: |
+          set -o pipefail
+          lake env lean -s32768 AllResults.lean | tee "$RUNNER_TEMP/axioms.txt"
+          python3 -I -B ../scripts/check_axioms.py < "$RUNNER_TEMP/axioms.txt"
+      - name: Replay from an empty kernel environment
+        if: inputs.fresh
+        run: lake env leanchecker -v --fresh AllResults
